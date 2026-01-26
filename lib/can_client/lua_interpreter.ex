@@ -146,7 +146,15 @@ defmodule CanClient.LuaInterpreter do
   end
 
   defp eval(prog, state) do
-    {res, lua} = Lua.eval!(state.lua, prog)
+    {res, lua} =
+      try do
+        Lua.eval!(state.lua, prog)
+      rescue
+        e in Lua.RuntimeException ->
+          IO.inspect(e)
+          raise e
+      end
+
     {res, %State{state | lua: lua}}
   end
 

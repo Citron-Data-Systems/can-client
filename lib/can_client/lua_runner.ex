@@ -50,8 +50,8 @@ defmodule CanClient.LuaRunner do
         %{
           id: "script_#{name}",
           start: {LuaInterpreter, :start_link, [[name, script]]},
-          max_restarts: 1000,
-          max_seconds: 60,
+          max_restarts: 10,
+          max_seconds: 30,
           restart: :transient
         }
       )

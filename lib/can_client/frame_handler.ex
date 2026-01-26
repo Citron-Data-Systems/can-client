@@ -13,8 +13,7 @@ defmodule CanClient.FrameHandler do
 
   @receivers [
     PhxChannelWriter,
-    WorldStateWriter,
-    LuaWriter
+    WorldStateWriter
   ]
 
   def start_link(_) do
@@ -54,7 +53,11 @@ defmodule CanClient.FrameHandler do
   end
 
   defp frame_read_loop(parent, socket, buf) do
-    frames = Cand.Protocol.receive_frame(socket)
+    frames =
+      socket
+      |> Cand.Protocol.receive_frame()
+      |> Enum.map(fn {:frame, {id, ts, bytes}} -> {id, ts, bytes} end)
+
     buf = frames ++ buf
 
     buf =
@@ -108,10 +111,10 @@ defmodule CanClient.FrameHandler do
   def handle_info(:setup, {r_state, _, log}) do
     r_state =
       Enum.reduce(@receivers, r_state, fn mod, acc ->
-        Logger.info("Starting #{inspect mod}")
+        Logger.info("Starting #{inspect(mod)}")
         # TODO: spawn_monitor here to isolate all the receivers -
         {:ok, state} = mod.init()
-        Logger.info("#{inspect mod} has initialized")
+        Logger.info("#{inspect(mod)} has initialized")
         Map.put(acc, mod, state)
       end)
 
@@ -129,5 +132,4 @@ defmodule CanClient.FrameHandler do
 
     {:noreply, {r_state, can, log}}
   end
-
 end

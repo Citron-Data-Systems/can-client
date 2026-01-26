@@ -8,12 +8,31 @@ defmodule CanClient.FrameHandler.PhxChannelWriter do
   def init() do
     pid =
       spawn_link(fn ->
-        run()
+        watchdog(start())
       end)
 
     {:ok, {pid, []}}
   end
 
+  defp start() do
+    spawn_monitor(fn ->
+      run()
+    end)
+  end
+
+  defp watchdog({pid, ref}) when is_pid(pid) do
+    receive do
+      {:DOWN, ^ref, :process, ^pid, reason} ->
+        Logger.warn("#{__MODULE__} has failed with #{inspect(reason)}")
+        watchdog(start())
+
+      other ->
+        send(pid, other)
+        watchdog({pid, ref})
+    end
+  end
+
+  # PID here is actually the watchdog but it will forward to the process with the channel
   def handle_frames(frames, {pid, buf}) do
     acc = buf ++ frames
 

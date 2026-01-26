@@ -21,7 +21,7 @@ config :logger, :console,
 
 config :can_client,
   ws_url: "ws://localhost:4020/socket/websocket",
-  vehicle_uid: "veh_bb3e5caf-5849-4ee8-bed5-b12c3c160006",
+  vehicle_uid: "veh_f985a882-c435-480a-bb51-f9a82fcd6f1b",
   vehicle_meta_location: "/tmp/vehicle_meta.dets"
 
 config :nerves_runtime,

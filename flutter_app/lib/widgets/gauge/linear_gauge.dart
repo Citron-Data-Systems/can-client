@@ -48,7 +48,7 @@ class LinearGauge extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fontSize = height * 0.09;
+    final fontSize = height * 0.20;
     final labelLen = (width / fontSize) * 0.8;
     final sigFigs = max(0, 3 - value.toInt().toString().length);
 
@@ -74,22 +74,14 @@ class LinearGauge extends HookWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.black45,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: Colors.grey.shade700, width: 1),
+                Text(
+                  value.toStringAsFixed(sigFigs),
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: height * 0.20,
+                    fontWeight: FontWeight.bold,
                   ),
-                  child: Text(
-                    value.toStringAsFixed(sigFigs),
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: height * 0.09,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                )
               ],
             ),
           ),

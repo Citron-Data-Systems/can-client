@@ -16,6 +16,45 @@ defmodule LuaInterpreterTest do
     assert res == [2]
   end
 
+  test "global variables and state" do
+    {:ok, pid} = LuaInterpreter.start_link()
+
+    res =
+      LuaInterpreter.run(pid, """
+        x = 1
+        return x
+      """)
+
+    assert res == [1]
+
+    res =
+      LuaInterpreter.run(pid, """
+        x = x + 1
+        return x
+      """)
+
+    res =
+      LuaInterpreter.run(pid, """
+
+      function inc()
+        return x + 1
+      end
+      return inc()
+      """)
+
+    assert res == [3]
+  end
+
+  test "exceptions" do
+    {:ok, pid} = LuaInterpreter.start_link()
+
+    res =
+      LuaInterpreter.run(pid, """
+
+      return x > 1
+      """)
+  end
+
   defp await_x_loop(owner, pid, condition) do
     [res] = LuaInterpreter.run(pid, "return x")
 

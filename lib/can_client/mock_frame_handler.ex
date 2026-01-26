@@ -6,7 +6,7 @@ defmodule CanClient.MockFrameHandler do
   alias CanClient.FrameHandler
 
   @receivers [
-    WorldStateWriter
+    WorldStateWriter, PhxChannelWriter
   ]
 
   # TODO: encode bit signals
@@ -269,7 +269,7 @@ defmodule CanClient.MockFrameHandler do
       case Canbus.Encode.encode(dbc, values) do
         [{:ok, {_id, _dlc, frame}}] ->
           epoch = to_string(t / 1000)
-          [[can_id, epoch, frame]]
+          [{can_id, epoch, frame}]
 
         failure ->
           Logger.warning("Failed to send #{message.can_id}\n#{inspect(failure)}")

@@ -99,7 +99,7 @@ defmodule CanClient.FrameHandler.WorldStateWriter do
   end
 
   def handle_frames(frames, _state) do
-    Enum.flat_map(frames, fn [id, _ts, bytes] ->
+    Enum.flat_map(frames, fn {id, _ts, bytes} ->
       case VehicleMetaChannel.decode(id, bytes) do
         {:ok, kv_pairs} ->
           kv_pairs

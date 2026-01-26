@@ -5,7 +5,7 @@ defmodule CanClient.LogMessageForwarder do
 
   @max_buf_size 500
   @flush_interval 1_000
-  @attempt_join_interval 1_000
+  @attempt_join_interval 5_000
 
   def start_link([]) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
@@ -13,8 +13,14 @@ defmodule CanClient.LogMessageForwarder do
 
   def init(_) do
     :timer.send_interval(@flush_interval, :flush)
+    send(self(), :attach_handler)
     send(self(), :attempt_join)
     {:ok, {nil, []}}
+  end
+
+  def handle_info(:attach_handler, state) do
+    CanClient.LogMessageHandler.attach()
+    {:noreply, state}
   end
 
   def handle_info(:attempt_join, {nil, buf}) do
@@ -23,6 +29,7 @@ defmodule CanClient.LogMessageForwarder do
         {:ok, _res, chan} ->
           Logger.info("Successfully joined the logger channel")
           {:noreply, {chan, buf}}
+
         {:error, {:already_joined, chan}} ->
           {:noreply, {chan, buf}}
       end
@@ -36,9 +43,18 @@ defmodule CanClient.LogMessageForwarder do
   def handle_info(:flush, state = {nil, _}) do
     {:noreply, state}
   end
+
   def handle_info(:flush, {chan, buf}) do
+    # {:ok, file} = File.open("/tmp/wtf", [:append, {:delayed_write, 100, 20}])
+    # IO.binwrite(file, inspect(buf))
+    # File.close(file)
+    Logger.info("Pushed #{length(buf)} messages to server")
     PhoenixClient.Channel.push_async(chan, "log", buf)
     {:noreply, {chan, []}}
+  end
+
+  def handle_info(%PhoenixClient.Message{}, state) do
+    {:noreply, state}
   end
 
   def handle_cast({:forward, bundle}, {chan, buf}) do
