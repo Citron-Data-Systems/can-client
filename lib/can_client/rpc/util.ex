@@ -2,7 +2,7 @@ defmodule CanClient.Rpc.Util do
   require Logger
 
   def api_to_proto(%{
-        "id" => id,
+        "id" => _id,
         "name" => name,
         "avatar" => avatar,
         "dbc_defs" => dbc_defs,
