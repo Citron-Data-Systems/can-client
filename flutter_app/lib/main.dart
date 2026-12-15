@@ -9,7 +9,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:logging/logging.dart';
 // import 'package:window_manager/window_manager.dart';
 
-const screenSize = Size(800, 480);
+// Logical screen size. Set from the display in main(); 800x480 is the
+// fallback (the original Pi 4/Pi 5 screen).
+Size screenSize = const Size(800, 480);
+
+void detectScreenSize() {
+  final views = WidgetsBinding.instance.platformDispatcher.views;
+  if (views.isEmpty) return;
+  final view = views.first;
+  if (view.physicalSize.isEmpty) return;
+  screenSize = view.physicalSize / view.devicePixelRatio;
+}
 
 void setupLogger() {
   Logger.root.level = Level.ALL; // defaults to Level.INFO
@@ -22,8 +32,10 @@ final logger = Logger('CanClientUI');
 
 void main() async {
   setupLogger();
+  WidgetsFlutterBinding.ensureInitialized();
+  detectScreenSize();
 
-  logger.info("Starting app");
+  logger.info("Starting app, screen size $screenSize");
   runApp(const MyApp());
 }
 

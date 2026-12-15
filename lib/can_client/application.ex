@@ -62,7 +62,7 @@ defmodule CanClient.Application do
     ]
   end
 
-  defp children(_target) do
+  defp children(target) do
     dri_card = get_output_card()
 
     launch_env = %{
@@ -88,19 +88,50 @@ defmodule CanClient.Application do
       NervesFlutterSupport.Flutter.Engine.create_child(
         app_name: :can_client,
         env: launch_env,
-        args: []
+        args: flutter_args(target)
       )
     ]
   end
 
+  # The CM5 board's DSI panel is portrait (720x1280) and mounted in landscape.
+  defp flutter_args(:citron_cm5), do: ["--rotation=270"]
+  defp flutter_args(_target), do: []
+
   defp get_output_card() do
     Process.sleep(100)
-    output = Udev.get_cards() |> Enum.find(fn card -> Udev.is_output_card?(card) end)
+
+    output =
+      connected_card() ||
+        Enum.find(Udev.get_cards(), fn card -> Udev.is_output_card?(card) end)
 
     if is_nil(output) do
       get_output_card()
     else
       output
+    end
+  end
+
+  # The DRM card that has a connected display, from sysfs entries such as
+  # /sys/class/drm/card0-DSI-2/status. The udev "gpu-card" check above only
+  # matches the vc4 card used for HDMI. On the CM5 board the DSI panel is on
+  # its own card (drm-rp1-dsi), so that check never matches.
+  defp connected_card() do
+    case File.ls("/sys/class/drm") do
+      {:ok, names} ->
+        names
+        |> Enum.sort()
+        |> Enum.find_value(fn name ->
+          with [card, _connector] <- String.split(name, "-", parts: 2),
+               {:ok, status} <- File.read("/sys/class/drm/#{name}/status"),
+               "connected" <- String.trim(status) do
+            card
+          else
+            _ -> nil
+          end
+        end)
+
+      _ ->
+        nil
     end
   end
 
