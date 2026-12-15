@@ -19,7 +19,12 @@ config :nerves, :firmware, rootfs_overlay: "rootfs_overlay"
 config :nerves, source_date_epoch: "1740804004"
 
 config :nerves, :firmware,
-  fwup_conf: "config/fwup.conf"
+  fwup_conf:
+    (case Mix.target() do
+       :citron_cm5 -> "config/fwup-cm5.conf"
+       :citron_rpi5 -> "config/fwup-pi5.conf"
+       _ -> "config/fwup.conf"
+     end)
 
 if Mix.target() == :host do
   import_config "host.exs"

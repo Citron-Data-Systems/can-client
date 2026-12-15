@@ -7,7 +7,10 @@ defmodule CanClient.MixProject do
     # :host,
     # :rpi5,
     # :citron_rpi5
-    :citron_rpi4
+    :citron_rpi4,
+    # CM5 carrier board (mck). Uses citron_system_rpi5 with
+    # config/config-cm5.txt and config/fwup-cm5.conf.
+    :citron_cm5
   ]
 
   def project do
@@ -62,12 +65,12 @@ defmodule CanClient.MixProject do
       # version updates, please review their release notes in case
       # changes to your application are needed.
 
-      # rpi5
-      # {:citron_system_rpi5,
-      #  github: "Citron-Data-Systems/nerves_system_rpi5",
-      #  runtime: false,
-      #  targets: :citron_rpi5,
-      #  nerves: [compile: true]},
+      # rpi5 and CM5
+      {:citron_system_rpi5,
+       github: "Citron-Data-Systems/nerves_system_rpi5",
+       runtime: false,
+       targets: [:citron_rpi5, :citron_cm5],
+       nerves: [compile: true]},
 
       # rpi4
       {
