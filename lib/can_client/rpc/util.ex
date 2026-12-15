@@ -140,16 +140,22 @@ defmodule CanClient.Rpc.Util do
   # Convert layout
   defp convert_layout(%{"x" => x, "y" => y, "w" => w, "h" => h}) do
     %CanClient.LayoutInfo{
-      x: x,
-      y: y,
-      w: w,
-      h: h
+      x: trunc(x),
+      y: trunc(y),
+      w: trunc(w),
+      h: trunc(h)
     }
   end
 
   defp to_float(b) when is_binary(b) do
-    {f, _} = Float.parse(b)
-    f
+    case Float.parse(b) do
+      {f, _} ->
+        f
+
+      e ->
+        Logger.warning("Failed to parse #{b} as float #{inspect(e)}")
+        0
+    end
   end
 
   defp to_float(f) when is_float(f), do: f
@@ -198,7 +204,6 @@ defmodule CanClient.Rpc.Util do
   #       }
   #     }) do
   #   level =
-
 
   #   %CanClient.EventValue{
   #     event: {

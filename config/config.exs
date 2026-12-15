@@ -31,3 +31,9 @@ if Mix.target() == :host do
 else
   import_config "target.exs"
 end
+
+# CM5 board debugging: hang instead of rebooting when the VM exits, so the
+# error stays on the screen. A reboot drops the board's GPIO 2 power latch.
+if Mix.target() == :citron_cm5 do
+  config :nerves, :erlinit, hang_on_exit: true
+end

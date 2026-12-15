@@ -1,6 +1,14 @@
 # CanClient
 Uses an MCP2515 to read can messages, does stuff with them
 
+## Local Dev
+
+to start the host mode CAN service
+```
+iex -S mix
+```
+
+and then run the flutter app from vscode
 
 ## TODO
 

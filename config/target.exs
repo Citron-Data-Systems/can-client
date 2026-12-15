@@ -22,7 +22,7 @@ config :logger, backends: [RingLogger]
 
 config :can_client,
   ws_url: "wss://citron.systems/socket/websocket",
-  vehicle_uid: "veh_b5229603-aa80-4f73-ba64-048a830a1a39",
+  vehicle_uid: "veh_9e6f9a73-51ef-4bfc-af28-5de25cdf44ab",
   # ws_url: "wss://#{ngrok}.ngrok.app/socket/websocket",
   # vehicle_uid: "veh_bb3e5caf-5849-4ee8-bed5-b12c3c160006",
   vehicle_meta_location: "/data/vehicle_meta.dets"
@@ -80,6 +80,11 @@ config :vintage_net,
        type: VintageNetWiFi,
        vintage_net_wifi: %{
          networks: [
+           %{
+             key_mgmt: :wpa_psk,
+             ssid: "bsod",
+             psk: "bsodracing"
+           },
            %{
              key_mgmt: :wpa_psk,
              ssid: "Pantalaimon",
