@@ -67,7 +67,7 @@ defmodule CanClient.MixProject do
 
       # rpi5 and CM5
       {:citron_system_rpi5,
-       github: "Citron-Data-Systems/nerves_system_rpi5",
+       path: "../nerves_system_rpi5",
        runtime: false,
        targets: [:citron_rpi5, :citron_cm5],
        nerves: [compile: true]},
